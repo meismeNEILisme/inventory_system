@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <header class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">Inventory Management System</h1>
+            <div class="flex items-center space-x-4">
+                <button type="button" id="logoutBtn" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-75">Logout</button>
+            </div>
+        </div>
+    </header>
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                <button type="button" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-tab="dashboard">Dashboard</button>
+                <button type="button" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-tab="products">Products</button>
+                <button type="button" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-tab="categories">Categories</button>
+                <button type="button" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-tab="sales">Sales</button>
+                <button type="button" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" data-tab="activity">Activity Log</button>
+            </nav>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content mt-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Inventory Overview</h2>
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+                <!-- Stat Card: Total Products -->
+                <div class="bg-white overflow-hidden shadow rounded-lg"><div class="p-5"><dl><dt class="text-sm font-medium text-gray-500 truncate">Total Products</dt><dd id="stat-total-products" class="mt-1 text-3xl font-semibold text-gray-900">...</dd></dl></div></div>
+                <!-- Stat Card: Total Categories -->
+                <div class="bg-white overflow-hidden shadow rounded-lg"><div class="p-5"><dl><dt class="text-sm font-medium text-gray-500 truncate">Total Categories</dt><dd id="stat-total-categories" class="mt-1 text-3xl font-semibold text-gray-900">...</dd></dl></div></div>
+                <!-- Stat Card: Total Stock -->
+                <div class="bg-white overflow-hidden shadow rounded-lg"><div class="p-5"><dl><dt class="text-sm font-medium text-gray-500 truncate">Total Stock Items</dt><dd id="stat-total-stock" class="mt-1 text-3xl font-semibold text-gray-900">...</dd></dl></div></div>
+                <!-- Stat Card: Total Revenue -->
+                <div class="bg-white overflow-hidden shadow rounded-lg"><div class="p-5"><dl><dt class="text-sm font-medium text-gray-500 truncate">Total Revenue</dt><dd id="stat-total-revenue" class="mt-1 text-3xl font-semibold text-gray-900">...</dd></dl></div></div>
+                <!-- Stat Card: Total Sales -->
+                <div class="bg-white overflow-hidden shadow rounded-lg"><div class="p-5"><dl><dt class="text-sm font-medium text-gray-500 truncate">Total Sales</dt><dd id="stat-total-sales" class="mt-1 text-3xl font-semibold text-gray-900">...</dd></dl></div></div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Products by Category</h3>
+                    <canvas id="productsByCategoryChart"></canvas>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Top 5 Products by Stock</h3>
+                    <canvas id="topProductsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Tab -->
+        <div id="products-tab" class="tab-content mt-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+                <h2 class="text-2xl font-bold text-gray-900">Products</h2>
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <button id="printProductsBtn" class="bg-gray-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-gray-600 w-full sm:w-auto">Print List</button>
+                    <button id="exportProductsBtn" class="bg-blue-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-600 w-full sm:w-auto">Export to CSV</button>
+                    <button id="addProductBtn" class="bg-green-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75 w-full sm:w-auto">Add New Product</button>
+                </div>
+            </div>
+
+            <!-- Filter and Search Controls -->
+            <div class="mb-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                <input type="text" id="searchInput" placeholder="Search by product name..." class="md:col-span-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <select id="categoryFilter" aria-label="Filter by Category" class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <!-- Category options will be loaded by JavaScript -->
+                </select>
+            </div>
+
+            <div class="bg-white shadow-md rounded-lg overflow-x-auto">
+                <table id="productsTable" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="sortable-header px-6 py-3 cursor-pointer" data-sort="id">ID</th>
+                            <th class="px-6 py-3">Image</th>
+                            <th class="sortable-header px-6 py-3 cursor-pointer" data-sort="name">Name</th>
+                            <th class="px-6 py-3">Description</th>
+                            <th class="sortable-header px-6 py-3 cursor-pointer" data-sort="price">Price</th>
+                            <th class="sortable-header px-6 py-3 cursor-pointer" data-sort="stock_quantity">Stock</th>
+                            <th class="px-6 py-3">Category</th>
+                            <th class="px-6 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div id="paginationControls" class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6 mt-4 rounded-lg shadow">
+                <!-- Pagination will be rendered here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Sales Tab -->
+        <div id="sales-tab" class="tab-content mt-8 hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Record Sale Form -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Record a New Sale</h3>
+                    <form id="saleForm" class="space-y-4">
+                        <div>
+                            <label for="saleProduct" class="block text-sm font-medium text-gray-700">Product</label>
+                            <select id="saleProduct" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required></select>
+                        </div>
+                        <div>
+                            <label for="saleQuantity" class="block text-sm font-medium text-gray-700">Quantity</label>
+                            <input type="number" id="saleQuantity" min="1" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700">Record Sale</button>
+                    </form>
+                </div>
+                <!-- Sales History Table -->
+                <div class="lg:col-span-2 bg-white shadow-md rounded-lg overflow-hidden">
+                    <table id="salesTable" class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th class="px-6 py-3">Product</th>
+                                <th class="px-6 py-3">Quantity</th>
+                                <th class="px-6 py-3">Total Price</th>
+                                <th class="px-6 py-3">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Log Tab -->
+        <div id="activity-tab" class="tab-content mt-8 hidden">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6">Recent Activity</h2>
+            <div class="bg-white shadow-md rounded-lg overflow-x-auto">
+                <table id="activityLogTable" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-6 py-3">User</th>
+                            <th class="px-6 py-3">Action</th>
+                            <th class="px-6 py-3">Details</th>
+                            <th class="px-6 py-3">Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <!-- Log entries will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Categories Tab -->
+        <div id="categories-tab" class="tab-content mt-8 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Categories</h2>
+                <button id="addCategoryBtn" class="bg-green-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-green-700">Add New Category</button>
+            </div>
+
+            <div class="bg-white shadow-md rounded-lg overflow-x-auto">
+                <table id="categoriesTable" class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            <th class="px-6 py-3">ID</th>
+                            <th class="px-6 py-3">Name</th>
+                            <th class="px-6 py-3">Description</th>
+                            <th class="px-6 py-3 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Form Modal -->
+    <div id="formModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+            <!-- Product Form -->
+            <div id="productFormContainer" class="hidden">
+                <form id="productForm" class="p-6">
+                    <h3 id="productFormTitle" class="text-lg font-medium leading-6 text-gray-900 mb-4">Add/Edit Product</h3>
+                    <input type="hidden" id="productId">
+                    <input type="hidden" id="existingImagePath">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <div><label for="productName" class="block text-sm font-medium text-gray-700">Name</label><input type="text" id="productName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required></div>
+                        <div><label for="productCategory" class="block text-sm font-medium text-gray-700">Category</label><select id="productCategory" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></select></div>
+                        <div><label for="productPrice" class="block text-sm font-medium text-gray-700">Price</label><input type="number" id="productPrice" step="0.01" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required></div>
+                        <div><label for="productStock" class="block text-sm font-medium text-gray-700">Stock Quantity</label><input type="number" id="productStock" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" required></div>
+                        <div class="sm:col-span-2"><label for="productDescription" class="block text-sm font-medium text-gray-700">Description</label><textarea id="productDescription" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"></textarea></div>
+                        <div class="sm:col-span-2">
+                            <label for="productImage" class="block text-sm font-medium text-gray-700">Product Image</label>
+                            <input type="file" id="productImage" name="image" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <div id="imagePreviewContainer" class="mt-4 hidden"><p class="text-sm font-medium text-gray-700">Current Image:</p><img id="imagePreview" src="" alt="Image Preview" class="mt-2 h-24 w-24 object-cover rounded-md"></div>
+                        </div>
+                    </div>
+                        <div id="imagePreviewContainer" class="mt-4 hidden">
+                            <p class="text-sm font-medium text-gray-700">Current Image:</p>
+                            <img id="imagePreview" src="" alt="Image Preview" class="mt-2 h-24 w-24 object-cover rounded-md">
+                            <div class="mt-2 flex items-center"><input type="checkbox" id="removeImageCheckbox" class="h-4 w-4 text-red-600 border-gray-300 rounded focus:ring-red-500"><label for="removeImageCheckbox" class="ml-2 block text-sm text-gray-900">Remove current image</label></div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3 bg-gray-50 px-6 py-3 -mx-6 -mb-6 rounded-b-lg">
+                        <button type="button" id="cancelProductBtn" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700">Save Product</button>
+                    </div>
+                </form>
+            </div>
+            <!-- Category Form -->
+            <div id="categoryFormContainer" class="hidden">
+                <form id="categoryForm" class="p-6">
+                    <h3 id="categoryFormTitle" class="text-lg font-medium leading-6 text-gray-900 mb-4">Add/Edit Category</h3>
+                    <input type="hidden" id="categoryId">
+                    <div class="space-y-4">
+                        <div><label for="categoryName" class="block text-sm font-medium text-gray-700">Name</label><input type="text" id="categoryName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" required></div>
+                        <div><label for="categoryDescription" class="block text-sm font-medium text-gray-700">Description</label><textarea id="categoryDescription" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm"></textarea></div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3 bg-gray-50 px-6 py-3 -mx-6 -mb-6 rounded-b-lg">
+                        <button type="button" id="cancelCategoryBtn" class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="bg-blue-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-blue-700">Save Category</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed top-5 right-5 z-[100] space-y-2 w-full max-w-xs"></div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
